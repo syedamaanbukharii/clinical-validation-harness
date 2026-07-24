@@ -1,0 +1,30 @@
+name: CI
+
+on: [push, pull_request]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      # Cheapest possible guard, and the one that matters most in a clinical
+      # repo: no env file and no extract may ever be tracked.
+      - name: No secrets or patient data in the tree
+        run: |
+          if git ls-files \
+              | grep -E '(^|/)\.env($|\.)|\.pem$|\.key$|\.csv$' \
+              | grep -v -e '\.env\.example$' -e '^examples/'; then
+            echo "::error::a secret or data file is tracked"; exit 1
+          fi
+
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.11", cache: pip }
+      - run: pip install -e ".[dev]"
+      - run: ruff check src tests examples
+      - run: pytest --cov=clinval --cov-fail-under=80
+
+      # The harness must still catch every planted defect. If a refactor stops
+      # a check firing, this fails.
+      - name: Planted-defect scenarios still detected
+        run: python -m clinval.cli demo

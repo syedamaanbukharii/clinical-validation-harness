@@ -1,0 +1,56 @@
+# ---------------------------------------------------------------------------
+# Secrets. `.env.example` is the only env file that is ever tracked.
+# ---------------------------------------------------------------------------
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+credentials.json
+service-account*.json
+
+# ---------------------------------------------------------------------------
+# Patient data. Nothing derived from a clinical extract belongs in git, and
+# that includes reports -- a validation report contains cohort counts and
+# subgroup sizes, which are re-identifying in small strata.
+#
+# The `dir/**` form is deliberate: `dir/` excludes the directory itself and git
+# cannot then re-include anything inside it, so the .gitkeep rules would
+# silently do nothing.
+# ---------------------------------------------------------------------------
+data/**
+!data/**/
+!data/**/.gitkeep
+reports/**
+!reports/**/
+!reports/**/.gitkeep
+*.csv
+*.parquet
+*.dta
+*.sav
+!examples/*.csv
+
+# ---------------------------------------------------------------------------
+# Python
+# ---------------------------------------------------------------------------
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+.venv/
+venv/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+htmlcov/
+.ipynb_checkpoints/
+
+# ---------------------------------------------------------------------------
+# Editors / OS
+# ---------------------------------------------------------------------------
+.vscode/
+.idea/
+.DS_Store
+*.swp
